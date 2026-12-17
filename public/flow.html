@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>โฟลว์ชาร์ต — Code Quest</title>
+<meta name="description" content="วาดผังงาน (โฟลว์ชาร์ต) สีสันสดใสบนมือถือหรือคอมพิวเตอร์ แล้วรันทีละขั้นแบบ Flowgorithm พร้อมดูค่าตัวแปรและโค้ด Python ที่ได้ — ไม่ต้องติดตั้ง ไม่ต้องสมัครสมาชิก">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/codebot.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- crossorigin: หน้านี้เปิด cross-origin isolation (รันทีละขั้น/รอ input ได้จริง) จึงต้องโหลดฟอนต์แบบ CORS -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<div class="fl" id="fl">
+  <header class="fl-top">
+    <a class="fl-icon-btn" href="/" aria-label="กลับหน้าหลัก Code Quest">{{icon:back|20}}</a>
+    <button class="fl-name" id="menuBtn" aria-haspopup="dialog" aria-label="เมนูโฟลว์ชาร์ต">
+      {{icon:workflow|20}}<span class="fl-name-text" id="chartName">ผังงานที่ 1</span><span class="fl-dots" aria-hidden="true">⋯</span>
+    </button>
+    <button class="sync-badge init" id="syncBadge" aria-label="กำลังตรวจบัญชี…"></button>
+    <a class="fl-icon-btn" href="/code" aria-label="ไปห้องเขียนโค้ด Python" title="ห้องเขียนโค้ด">{{icon:code|20}}</a>
+  </header>
+  <div class="fl-run" role="toolbar" aria-label="ควบคุมการรัน">
+    <button class="fl-btn go" id="runBtn">{{icon:play|16}}<span>รัน</span></button>
+    <button class="fl-btn" id="stepBtn" aria-label="ทำทีละขั้น">⏭<span>ทีละขั้น</span></button>
+    <button class="fl-btn" id="pauseBtn" disabled aria-label="หยุดชั่วคราว">⏸<span>พัก</span></button>
+    <button class="fl-btn stop" id="stopBtn" disabled aria-label="หยุด">⏹<span>หยุด</span></button>
+    <label class="fl-speed"><span>ความเร็ว</span>
+      <select id="speed" aria-label="ความเร็วในการรัน">
+        <option value="900">ช้า</option>
+        <option value="450" selected>ปกติ</option>
+        <option value="150">เร็ว</option>
+        <option value="0">ทันที</option>
+      </select>
+    </label>
+  </div>
+  <div class="fl-status" id="status" role="status" aria-live="polite">กำลังเตรียม Python…</div>
+  <main class="fl-canvas" id="canvas" aria-label="ผังงาน">
+    <div class="fl-svg" id="svgBox"></div>
+    <div class="fl-zoom" role="group" aria-label="ซูม">
+      <button id="zoomOut" aria-label="ย่อ">−</button>
+      <button id="zoomFit" aria-label="พอดีจอ">⤢</button>
+      <button id="zoomIn" aria-label="ขยาย">+</button>
+    </div>
+  </main>
+  <section class="fl-panel" id="panel" aria-label="ผลการรัน">
+    <div class="fl-tabs" role="tablist">
+      <button role="tab" class="fl-tab on" data-tab="out" aria-selected="true">ผลลัพธ์</button>
+      <button role="tab" class="fl-tab" data-tab="vars" aria-selected="false">ตัวแปร</button>
+      <button role="tab" class="fl-tab" data-tab="py" aria-selected="false">Python</button>
+      <button class="fl-panel-size" id="panelSize" aria-label="ขยายแผงผลลัพธ์" aria-pressed="false">{{icon:maximize|16}}</button>
+    </div>
+    <div class="fl-pane" data-pane="out">
+      <pre class="fl-console" id="console"></pre>
+      <form class="fl-ask hide" id="askForm" autocomplete="off">
+        <label id="askLabel" for="askInput">รับค่า</label>
+        <input id="askInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button type="submit">ส่ง</button>
+      </form>
+    </div>
+    <div class="fl-pane hide" data-pane="vars">
+      <table class="fl-vars"><thead><tr><th>ตัวแปร</th><th>ชนิด</th><th>ค่า</th></tr></thead><tbody id="varsBody"></tbody></table>
+      <p class="fl-empty" id="varsEmpty">ยังไม่มีตัวแปร — กดรันเพื่อดูค่าตัวแปรทีละขั้น</p>
+    </div>
+    <div class="fl-pane hide" data-pane="py">
+      <div class="fl-py-actions">
+        <button class="fl-btn small" id="copyPy">{{icon:copy|16}}<span>คัดลอก</span></button>
+        <button class="fl-btn small" id="openPy">{{icon:code|16}}<span>เปิดในห้องเขียนโค้ด</span></button>
+      </div>
+      <pre class="fl-py" id="pyCode"></pre>
+    </div>
+  </section>
+</div>
+
+<!-- เลือกสัญลักษณ์ -->
+<div class="fl-sheet hide" id="pickSheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <div class="fl-sheet-card">
+    <div class="fl-sheet-head"><h2 id="pickTitle">เพิ่มสัญลักษณ์</h2><button class="fl-icon-btn" data-close aria-label="ปิด">{{icon:close|20}}</button></div>
+    <div class="fl-pick" id="pickGrid"></div>
+  </div>
+</div>
+
+<!-- แก้ไขสัญลักษณ์ -->
+<div class="fl-sheet hide" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="fl-sheet-card">
+    <div class="fl-sheet-head"><h2 id="editTitle">แก้ไข</h2><button class="fl-icon-btn" data-close aria-label="ปิด">{{icon:close|20}}</button></div>
+    <form id="editForm" autocomplete="off">
+      <div id="editFields"></div>
+      <p class="fl-err hide" id="editErr" role="alert"></p>
+      <div class="fl-edit-actions">
+        <button type="submit" class="fl-btn go wide">ตกลง</button>
+        <button type="button" class="fl-btn" id="copyBlock">{{icon:copy|16}}<span>คัดลอก</span></button>
+        <button type="button" class="fl-btn" id="cutBlock">ตัด</button>
+        <button type="button" class="fl-btn stop" id="delBlock">{{icon:trash|16}}<span>ลบ</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- เมนู -->
+<div class="fl-sheet hide" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="fl-sheet-card">
+    <div class="fl-sheet-head"><h2 id="menuTitle">โฟลว์ชาร์ตของฉัน</h2><button class="fl-icon-btn" data-close aria-label="ปิด">{{icon:close|20}}</button></div>
+    <p class="fl-note" id="syncNote">บันทึกอัตโนมัติในเครื่องนี้</p>
+    <ul class="fl-list" id="chartList"></ul>
+    <div class="fl-menu-actions">
+      <button class="fl-btn go" id="newChart">{{icon:edit|16}}<span>ผังใหม่</span></button>
+      <button class="fl-btn" id="renameChart">{{icon:type|16}}<span>เปลี่ยนชื่อ</span></button>
+      <button class="fl-btn" id="pngChart">{{icon:image|16}}<span>ดาวน์โหลดรูป .svg</span></button>
+      <button class="fl-btn" id="pyChart">{{icon:file-text|16}}<span>ดาวน์โหลด .py</span></button>
+    </div>
+    <h3 class="fl-sub">ตัวอย่าง</h3>
+    <div class="fl-examples" id="exampleList"></div>
+  </div>
+</div>
+
+<script src="py-hl.js"></script>
+<script src="lab-sync.js"></script>
+<script src="flow.js"></script>
+</body>
+</html>

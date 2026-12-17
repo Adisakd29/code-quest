@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ห้องสอบ (ครู) — Code Quest</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/codebot.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/exam.css">
+</head>
+<body class="hx-body">
+<div class="hx">
+  <header class="hx-top">
+    <a class="hx-icon" id="backBtn" href="/code" aria-label="กลับ">{{icon:back|20}}</a>
+    <h1 id="topTitle">ห้องสอบเขียนโค้ด (ครู)</h1>
+  </header>
+  <main class="hx-main" id="main" aria-live="polite"><p class="hx-empty">กำลังโหลด…</p></main>
+</div>
+<div class="hx-sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="hx-sheet-card">
+    <div class="hx-sheet-head"><h2 id="sheetTitle">งานของนักเรียน</h2><button class="hx-icon" id="sheetClose" aria-label="ปิด">{{icon:close|20}}</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<script src="/py-hl.js"></script>
+<script src="/vendor/marked/marked.umd.js"></script>
+<script src="/exam-host.js"></script>
+</body>
+</html>
